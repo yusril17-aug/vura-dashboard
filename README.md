@@ -42,4 +42,4 @@ Make sure you have Node.js and npm installed on your machine.
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/YOUR_GITHUB_USERNAME/vura-dashboard.git](https://github.com/YOUR_GITHUB_USERNAME/vura-dashboard.git)
+   git clone [https://github.com/YOUR_GITHUB_USERNAME/vura-dashboard.git](https://github.com/yusril17-aug/vura-dashboard.git)
