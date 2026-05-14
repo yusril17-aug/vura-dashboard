@@ -1,19 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { DashboardLayout } from "../components/dashboard/DashboardLayout";
 import { FileUploader } from "../components/upload/FileUploader";
-import { VariableMapper } from "../components/upload/VariableMapper";
+import { ColumnMappingModal } from "../components/upload/ColumnMappingModal";
+import { Sidebar } from "../components/shell/Sidebar";
+import { TopBar } from "../components/shell/TopBar";
 import { useSurveyStore } from "../store/useSurveyStore";
 
-function StepContainer({
-  children,
-  stepKey,
-}: {
-  children: ReactNode;
-  stepKey: string;
-}): ReactElement {
+function StepContainer({ children, stepKey }: { children: ReactNode; stepKey: string }): ReactElement {
   return (
     <motion.div
       key={stepKey}
@@ -29,44 +26,55 @@ function StepContainer({
 }
 
 export default function Home(): ReactElement {
-  const rawData = useSurveyStore((state) => state.rawData);
-  const mappingConfirmed = useSurveyStore((state) => state.mappingConfirmed);
-
-  const currentStep = rawData.length === 0 ? "upload" : mappingConfirmed ? "dashboard" : "mapper";
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const rawData        = useSurveyStore((s) => s.rawData);
+  const mappingConfirmed = useSurveyStore((s) => s.mappingConfirmed);
+  const currentStep    = rawData.length === 0 ? "upload" : mappingConfirmed ? "dashboard" : "upload";
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 px-6 py-16 dark:from-slate-950 dark:to-slate-900">
+    <>
+      <ColumnMappingModal />
       <AnimatePresence mode="wait">
+
+        {/* ── Upload: centred hero ── */}
         {currentStep === "upload" ? (
           <StepContainer stepKey="upload">
-            <section className="mx-auto flex w-full max-w-4xl flex-col gap-8 text-center">
-              <div className="space-y-3">
-                <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 md:text-5xl">
-                  VURA
-                </h1>
-                <p className="mx-auto max-w-2xl text-base text-slate-600 dark:text-slate-300 md:text-lg">
-                  Universal Survey Analysis Dashboard untuk mengolah raw CSV menjadi insight interaktif.
-                </p>
-              </div>
-              <FileUploader />
-            </section>
+            <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#2A2D35] via-[#0E0F11] to-[#000000] text-[#F2F3F5] px-6 py-16">
+              <section className="mx-auto flex w-full max-w-4xl flex-col gap-8 text-center">
+                <div className="space-y-3">
+                  <h1 className="text-4xl font-bold tracking-tight text-[#F2F3F5] md:text-5xl">VURA</h1>
+                  <p className="mx-auto max-w-2xl text-base text-[#8B8D98] md:text-lg">
+                    Universal Survey Analysis Dashboard untuk mengolah raw CSV menjadi insight interaktif.
+                  </p>
+                </div>
+                <FileUploader />
+              </section>
+            </main>
           </StepContainer>
         ) : null}
 
-        {currentStep === "mapper" ? (
-          <StepContainer stepKey="mapper">
-            <section className="mx-auto w-full max-w-6xl">
-              <VariableMapper />
-            </section>
-          </StepContainer>
-        ) : null}
-
+        {/* ── Dashboard: SaaS shell ── */}
         {currentStep === "dashboard" ? (
           <StepContainer stepKey="dashboard">
-            <DashboardLayout />
+            <div className="flex h-screen overflow-hidden bg-gradient-to-br from-[#2A2D35] via-[#0E0F11] to-[#000000] text-[#F2F3F5]">
+              {isMobileMenuOpen && (
+                <div 
+                  className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden" 
+                  onClick={() => setIsMobileMenuOpen(false)}
+                />
+              )}
+              <Sidebar isMobileMenuOpen={isMobileMenuOpen} setIsMobileMenuOpen={setIsMobileMenuOpen} />
+              <div className="flex flex-1 flex-col overflow-hidden">
+                <TopBar toggleMobileMenu={() => setIsMobileMenuOpen((prev) => !prev)} />
+                <main className="flex-1 overflow-y-auto bg-transparent px-8 py-8">
+                  <DashboardLayout />
+                </main>
+              </div>
+            </div>
           </StepContainer>
         ) : null}
+
       </AnimatePresence>
-    </main>
+    </>
   );
 }

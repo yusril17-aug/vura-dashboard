@@ -10,22 +10,26 @@ interface ScoreDistributionChartProps {
 
 export function ScoreDistributionChart({ data }: ScoreDistributionChartProps): ReactElement {
   return (
-    <div className="h-[360px] rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-slate-800/80 dark:bg-slate-900/70">
-      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-        Distribusi Frekuensi Skor
-      </h3>
-      <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
-        Sebaran jawaban skala 1 sampai 5.
-      </p>
-      <ResponsiveContainer width="100%" height="80%">
+    <div className="flex flex-col h-[280px] md:h-[350px]">
+      <div className="mb-4">
+        <h3 className="text-lg md:text-xl font-semibold text-[#F2F3F5]">
+          Distribusi Frekuensi Skor
+        </h3>
+        <p className="text-xs md:text-sm text-[#8B8D98]">
+          Sebaran jawaban skala 1 sampai 5.
+        </p>
+      </div>
+      <div className="flex-1 min-h-0">
+        <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#64748b33" />
-          <XAxis dataKey="score" tick={{ fill: "#64748b", fontSize: 12 }} />
-          <YAxis allowDecimals={false} tick={{ fill: "#64748b", fontSize: 12 }} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+          <XAxis dataKey="score" tick={{ fill: "#8B8D98", fontSize: 12 }} />
+          <YAxis allowDecimals={false} tick={{ fill: "#8B8D98", fontSize: 12 }} />
           <Tooltip />
-          <Bar dataKey="count" radius={[8, 8, 0, 0]} fill="#06b6d4" />
+          <Bar dataKey="count" radius={[8, 8, 0, 0]} fill="#6CCFF6" />
         </BarChart>
-      </ResponsiveContainer>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

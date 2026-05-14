@@ -18,29 +18,33 @@ interface GroupRadarChartProps {
 
 export function GroupRadarChart({ data }: GroupRadarChartProps): ReactElement {
   return (
-    <div className="h-[360px] rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-slate-800/80 dark:bg-slate-900/70">
-      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-        Perbandingan Mean Antar Grup
-      </h3>
-      <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
-        Nilai rata-rata setiap variable grouping.
-      </p>
-      <ResponsiveContainer width="100%" height="80%">
+    <div className="flex flex-col h-[280px] md:h-[350px]">
+      <div className="mb-4">
+        <h3 className="text-lg md:text-xl font-semibold text-[#F2F3F5]">
+          Perbandingan Mean Antar Grup
+        </h3>
+        <p className="text-xs md:text-sm text-[#8B8D98]">
+          Nilai rata-rata setiap variable grouping.
+        </p>
+      </div>
+      <div className="flex-1 min-h-0">
+        <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={data}>
-          <PolarGrid stroke="#64748b33" />
-          <PolarAngleAxis dataKey="groupName" tick={{ fill: "#64748b", fontSize: 12 }} />
-          <PolarRadiusAxis domain={[0, 5]} tick={{ fill: "#64748b", fontSize: 11 }} />
+          <PolarGrid stroke="rgba(255,255,255,0.08)" />
+          <PolarAngleAxis dataKey="groupName" tick={{ fill: "#8B8D98", fontSize: 12 }} />
+          <PolarRadiusAxis domain={[0, 5]} tick={false} axisLine={false} />
           <Tooltip />
           <Radar
             name="Mean"
             dataKey="mean"
-            stroke="#0ea5e9"
-            fill="#0ea5e9"
-            fillOpacity={0.35}
+            stroke="#6CCFF6"
+            fill="#6CCFF6"
+            fillOpacity={0.25}
             isAnimationActive
           />
         </RadarChart>
-      </ResponsiveContainer>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

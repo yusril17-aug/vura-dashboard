@@ -1,6 +1,6 @@
 "use client";
 
-import html2canvas from "html2canvas";
+import { toPng } from "html-to-image";
 import jsPDF from "jspdf";
 import { ChevronDown, FileImage, FileText, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -39,36 +39,23 @@ export function ExportButton({
   const captureDashboard = async (
     element: HTMLElement,
     backgroundColor: string | null,
-  ): Promise<HTMLCanvasElement> => {
-    const applyFallbackPalette = (doc: Document): void => {
-      const style = doc.createElement("style");
-      style.textContent = `
-        .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400 { color: #0f172a !important; }
-        .dark .text-slate-100, .dark .text-slate-200, .dark .text-slate-300, .dark .text-slate-400 { color: #e2e8f0 !important; }
-        .bg-white, .bg-white\\/80, .bg-white\\/90, .bg-slate-50, .bg-slate-100 { background-color: #ffffff !important; }
-        .dark .bg-slate-900, .dark .bg-slate-900\\/70, .dark .bg-slate-900\\/80, .dark .bg-slate-800, .dark .bg-slate-800\\/40 { background-color: #0f172a !important; }
-        .border-slate-100, .border-slate-200, .border-slate-300 { border-color: #e2e8f0 !important; }
-        .dark .border-slate-700, .dark .border-slate-800 { border-color: #334155 !important; }
-      `;
-      doc.head.appendChild(style);
-    };
+  ): Promise<string> => {
+    // Tunggu sebentar agar animasi Recharts selesai
+    await new Promise((res) => setTimeout(res, 500));
 
+    // Ekstrak referensi elemen DOM dan pastikan gaya dasar diset sebelum digambar
     try {
-      return await html2canvas(element, {
-        scale: 2,
-        backgroundColor,
-        useCORS: true,
-        logging: false,
-        foreignObjectRendering: true,
+      const dataUrl = await toPng(element, {
+        backgroundColor: "#0E0F11",
+        pixelRatio: 2,
+        style: {
+          width: "1200px", // Paksa lebar absolut untuk mencegah squishing grid/flex
+        },
       });
-    } catch {
-      return html2canvas(element, {
-        scale: 2,
-        backgroundColor,
-        useCORS: true,
-        logging: false,
-        onclone: applyFallbackPalette,
-      });
+      return dataUrl;
+    } catch (error) {
+      console.error("Gagal melakukan capture:", error);
+      throw error;
     }
   };
 
@@ -80,9 +67,10 @@ export function ExportButton({
     setIsOpen(false);
     setErrorMessage("");
     try {
-      const canvas = await captureDashboard(element, null);
+      const pageBackground = getComputedStyle(document.body).backgroundColor || "#0f172a";
+      const dataUrl = await captureDashboard(element, pageBackground);
       const link = document.createElement("a");
-      link.href = canvas.toDataURL("image/png");
+      link.href = dataUrl;
       link.download = `${fileName}.png`;
       link.click();
     } catch {
@@ -100,9 +88,16 @@ export function ExportButton({
     setIsOpen(false);
     setErrorMessage("");
     try {
-      const canvas = await captureDashboard(element, "#0f172a");
-      const imageData = canvas.toDataURL("image/png");
-      const isLandscape = canvas.width > canvas.height;
+      const pageBackground = getComputedStyle(document.body).backgroundColor || "#0f172a";
+      const imageData = await captureDashboard(element, pageBackground);
+      
+      // Karena kita memaksa width: 1200px di toPng, rasio akan stabil.
+      // Kita perlu membuat dummy image element untuk mendapatkan dimensi aslinya.
+      const img = new Image();
+      img.src = imageData;
+      await new Promise((resolve) => { img.onload = resolve; });
+
+      const isLandscape = img.width > img.height;
       const pdf = new jsPDF({
         orientation: isLandscape ? "landscape" : "portrait",
         unit: "mm",
@@ -111,21 +106,23 @@ export function ExportButton({
 
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      const imageRatio = canvas.width / canvas.height;
-      const pageRatio = pageWidth / pageHeight;
+      const imageRatio = img.width / img.height;
 
-      let renderWidth = pageWidth;
-      let renderHeight = pageHeight;
-      if (imageRatio > pageRatio) {
-        renderHeight = pageWidth / imageRatio;
-      } else {
-        renderWidth = pageHeight * imageRatio;
+      const renderWidth = pageWidth;
+      const renderHeight = pageWidth / imageRatio;
+
+      let remainingHeight = renderHeight;
+      let positionY = 0;
+
+      pdf.addImage(imageData, "PNG", 0, positionY, renderWidth, renderHeight, undefined, "FAST");
+      remainingHeight -= pageHeight;
+
+      while (remainingHeight > 0) {
+        positionY = remainingHeight - renderHeight;
+        pdf.addPage();
+        pdf.addImage(imageData, "PNG", 0, positionY, renderWidth, renderHeight, undefined, "FAST");
+        remainingHeight -= pageHeight;
       }
-
-      const x = (pageWidth - renderWidth) / 2;
-      const y = (pageHeight - renderHeight) / 2;
-
-      pdf.addImage(imageData, "PNG", x, y, renderWidth, renderHeight, undefined, "FAST");
       pdf.save(`${fileName}.pdf`);
     } catch {
       setErrorMessage("Export PDF gagal. Coba refresh halaman lalu ulangi.");
@@ -148,21 +145,21 @@ export function ExportButton({
       </Button>
 
       {isOpen ? (
-        <div className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+        <div className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-2xl bg-[#161719] border border-white/5 p-1 shadow-2xl">
           <button
             type="button"
             onClick={exportAsPdf}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-[#F2F3F5] transition-colors hover:bg-white/5"
           >
-            <FileText className="h-4 w-4 text-sky-500" />
+            <FileText className="h-4 w-4 text-[#6CCFF6]" />
             Export as PDF
           </button>
           <button
             type="button"
             onClick={exportAsImage}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-[#F2F3F5] transition-colors hover:bg-white/5"
           >
-            <FileImage className="h-4 w-4 text-cyan-500" />
+            <FileImage className="h-4 w-4 text-[#6CCFF6]" />
             Export as Image (PNG)
           </button>
         </div>

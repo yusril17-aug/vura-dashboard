@@ -1,20 +1,23 @@
 @import "tailwindcss";
 
+/* ─── Vura Brand Token System ──────────────────────────────────────────────── */
 :root {
-  color-scheme: light dark;
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --muted: #e2e8f0;
-  --card: #ffffff;
-  --border: #e5e7eb;
-}
+  /* Force light-only — no OS dark-mode bleed-through */
+  color-scheme: dark;
 
-.dark {
-  --background: #020617;
-  --foreground: #e2e8f0;
-  --muted: #1e293b;
-  --card: #0f172a;
-  --border: #1f2937;
+  /* Brand palette */
+  --vura-bg:      #0E0F11;
+  --vura-text:    #F2F3F5;
+  --vura-muted:   #8B8D98;
+  --vura-accent:  #6CCFF6;
+  --vura-card:    #161719;
+
+  /* Legacy aliases */
+  --background: var(--vura-bg);
+  --foreground: var(--vura-text);
+  --muted:      #2A2D35;
+  --card:       var(--vura-card);
+  --border:     rgba(255, 255, 255, 0.04);
 }
 
 * {
@@ -23,7 +26,7 @@
 
 body {
   min-height: 100vh;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--vura-bg);
+  color: var(--vura-text);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }

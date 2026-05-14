@@ -1,8 +1,7 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "default" | "outline" | "ghost";
 }
 
@@ -13,13 +12,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         className={cn(
-          "inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:pointer-events-none disabled:opacity-50",
-          variant === "default" &&
-            "bg-sky-600 text-white hover:bg-sky-500 dark:bg-sky-500 dark:hover:bg-sky-400",
-          variant === "outline" &&
-            "border border-slate-300 bg-transparent text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800",
-          variant === "ghost" &&
-            "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800",
+          "inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:border-[#6CCFF6] focus-visible:ring-1 focus-visible:ring-[#6CCFF6]/50 disabled:pointer-events-none disabled:opacity-50",
+          variant === "default" && "bg-[#6CCFF6] text-[#050505] hover:bg-[#6CCFF6]/90",
+          variant === "outline" && "border border-white/5 bg-transparent text-[#F2F3F5] hover:bg-white/5",
+          variant === "ghost"   && "text-[#8B8D98] hover:bg-white/5 hover:text-[#F2F3F5]",
           className,
         )}
         {...props}
@@ -27,5 +23,4 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     );
   },
 );
-
 Button.displayName = "Button";

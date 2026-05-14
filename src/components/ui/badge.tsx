@@ -1,14 +1,11 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
 
-export function Badge({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element {
+export function Badge({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>): React.JSX.Element {
   return (
-    <div
+    <span
       className={cn(
-        "inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200",
+        "inline-flex items-center rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-[#F2F3F5] border border-white/5",
         className,
       )}
       {...props}
